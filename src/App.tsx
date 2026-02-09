@@ -1,5 +1,4 @@
 import './App.css'
-
 import { useRef, useState } from 'react'
 
 function App() {
@@ -9,12 +8,17 @@ function App() {
   const [easterEgg, setEasterEgg] = useState(false)
 
   const holdTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wasHeld = useRef(false)
   
   const startHold = () => {
+    wasHeld.current = false
     holdTimeout.current = setTimeout(() => {
+      wasHeld.current = true
       setEasterEgg(true)
       setSocialMediaPages(false)
-    }, 4000);
+      setIsOpen(false)
+      setActiveMainPage(false)
+    }, 4000)
   }
 
   const clearHold = () => {
@@ -22,6 +26,16 @@ function App() {
       clearTimeout(holdTimeout.current)
       holdTimeout.current = null
     }
+  }
+
+  const handleTakeChanceClick = () => {
+    if (!wasHeld.current) {
+      setSocialMediaPages(true)
+      setIsOpen(false)
+      setEasterEgg(false)
+      setActiveMainPage(false)
+    }
+    wasHeld.current = false
   }
 
   return (
@@ -54,6 +68,7 @@ function App() {
           setIsOpen(false)
           setSocialMediaPages(false)
           setEasterEgg(false)
+          setActiveMainPage(true)
         }} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -85,13 +100,9 @@ function App() {
           onMouseUp={clearHold}
           onTouchStart={startHold}
           onTouchEnd={clearHold}
-
-         onClick={() => {
-          setSocialMediaPages(true)
-          setIsOpen(false)
-          setEasterEgg(false)
-          setActiveMainPage(false)
-        }} className="mt-6 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md">
+          onClick={handleTakeChanceClick}
+          className="mt-6 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md"
+        >
           Take a Chance 💜
         </button>
       </div>
@@ -99,7 +110,12 @@ function App() {
 
       {socialMediaPages ? (
         <div className="w-80 h-auto absolute bg-white border border-gray-100 rounded-2xl shadow-2xl p-6 flex flex-col justify-between">
-          <button onClick={() => setSocialMediaPages(false)} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700">
+          <button onClick={() => {
+            setSocialMediaPages(false)
+            setIsOpen(false)
+            setEasterEgg(false)
+            setActiveMainPage(true)
+          }} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -113,6 +129,7 @@ function App() {
           </div>
         </div>
       ) : null}
+      
       {easterEgg && (
         <div className="w-80 absolute bg-white border border-pink-100 rounded-2xl shadow-2xl p-6 flex flex-col gap-4 animate-fade-in">
           <h1 className="font-extrabold text-xl text-gray-800 text-center">
@@ -131,20 +148,27 @@ function App() {
           </p>
 
           <div className="text-xs text-gray-400 text-center mt-2">
-            Unlocked by holding “Take a Chance” for 4 seconds
+            Unlocked by holding "Take a Chance" for 4 seconds
           </div>
+          
           <button onClick={() => {
             setEasterEgg(false)
             setIsOpen(false)
             setSocialMediaPages(false)
+            setActiveMainPage(true)
           }} className="mt-4 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md">
-            <a href="https://www.instagram.com/direct/t/17851560083787880/" target="_blank" className="block w-full h-full ">
-              Instagram
-            </a>
+            Back
           </button>
+          
+          <a 
+            href="https://www.instagram.com/direct/t/17851560083787880/" 
+            target="_blank" 
+            className="mt-2 w-full text-center bg-pink-400 hover:bg-pink-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md"
+          >
+            Message on Instagram
+          </a>
         </div>
       )}
-
     </div>
   )
 }
