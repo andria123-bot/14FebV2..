@@ -3,6 +3,7 @@ import './App.css'
 import { useRef, useState } from 'react'
 
 function App() {
+  const [activeMainPage, setActiveMainPage] = useState(true)
   const [isOpen, setIsOpen] = useState(false)
   const [socialMediaPages, setSocialMediaPages] = useState(false)
   const [easterEgg, setEasterEgg] = useState(false)
@@ -25,7 +26,8 @@ function App() {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-pink-50 to-red-100 flex items-center justify-center">
-      <div className="w-64 h-auto bg-white border border-gray-100 rounded-xl shadow-2xl p-4 flex flex-col justify-between">
+      {activeMainPage ? (
+        <div className="w-64 h-auto bg-white border border-gray-100 rounded-xl shadow-2xl p-4 flex flex-col justify-between">
         
         <h1 className="text-center font-semibold text-sm text-gray-700">
           Would you buy this Valentine?
@@ -45,9 +47,14 @@ function App() {
           </button>
         </div>
       </div>
+      ) : null}
       {isOpen ? (
       <div className="w-80 h-auto absolute bg-white border border-gray-100 rounded-2xl shadow-2xl p-6 flex flex-col justify-between">
-        <button onClick={() => setIsOpen(false)} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700">
+        <button onClick={() => {
+          setIsOpen(false)
+          setSocialMediaPages(false)
+          setEasterEgg(false)
+        }} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -83,6 +90,7 @@ function App() {
           setSocialMediaPages(true)
           setIsOpen(false)
           setEasterEgg(false)
+          setActiveMainPage(false)
         }} className="mt-6 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md">
           Take a Chance 💜
         </button>
