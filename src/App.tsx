@@ -1,10 +1,27 @@
 import './App.css'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 function App() {
   const [isOpen, setIsOpen] = useState(false)
   const [socialMediaPages, setSocialMediaPages] = useState(false)
+  const [easterEgg, setEasterEgg] = useState(false)
+
+  const holdTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  
+  const startHold = () => {
+    holdTimeout.current = setTimeout(() => {
+      setEasterEgg(true)
+      setSocialMediaPages(false)
+    }, 4000);
+  }
+
+  const clearHold = () => {
+    if (holdTimeout.current) {
+      clearTimeout(holdTimeout.current)
+      holdTimeout.current = null
+    }
+  }
 
   return (
     <div className="min-h-screen bg-linear-to-br from-pink-50 to-red-100 flex items-center justify-center">
@@ -56,9 +73,16 @@ function App() {
           <h3>❌ Nerdy tech obsession included</h3>
           <h3>❌ Sometimes struggles to talk about problems</h3>
         </div>
-        <button onClick={() => {
+        <button
+          onMouseDown={startHold}
+          onMouseUp={clearHold}
+          onTouchStart={startHold}
+          onTouchEnd={clearHold}
+
+         onClick={() => {
           setSocialMediaPages(true)
           setIsOpen(false)
+          setEasterEgg(false)
         }} className="mt-6 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md">
           Take a Chance 💜
         </button>
@@ -81,6 +105,38 @@ function App() {
           </div>
         </div>
       ) : null}
+      {easterEgg && (
+        <div className="w-80 absolute bg-white border border-pink-100 rounded-2xl shadow-2xl p-6 flex flex-col gap-4 animate-fade-in">
+          <h1 className="font-extrabold text-xl text-gray-800 text-center">
+            You found the easter egg 🥚✨
+          </h1>
+
+          <p className="text-sm text-gray-700 text-center leading-relaxed">
+            Okay… you were curious enough to hold the button, so I’ll be honest.
+            <br />
+            <span className="font-medium text-gray-900">
+              I really like you.
+            </span>
+            <br /><br />
+            I’ve asked before and maybe the timing wasn’t right — but if you’re open
+            to it now, I’d love to take you out and actually get to know you properly 💜
+          </p>
+
+          <div className="text-xs text-gray-400 text-center mt-2">
+            Unlocked by holding “Take a Chance” for 4 seconds
+          </div>
+          <button onClick={() => {
+            setEasterEgg(false)
+            setIsOpen(false)
+            setSocialMediaPages(false)
+          }} className="mt-4 w-full cursor-pointer bg-red-400 hover:bg-red-500 active:scale-95 text-white font-semibold py-2 rounded-lg transition-all duration-300 shadow-md">
+            <a href="https://www.instagram.com/direct/t/17851560083787880/" target="_blank" className="block w-full h-full ">
+              Instagram
+            </a>
+          </button>
+        </div>
+      )}
+
     </div>
   )
 }
